@@ -1,0 +1,32 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session: true
+
+    #esi: true
+    #fragments: true
+
+    cache:
+        # cache.app holds application-level cache (Doctrine result cache, anything
+        # the application explicitly caches). Backed by Redis so that all PHP
+        # workers across all containers share one cache namespace — under load
+        # this means one query plan / result set is reused instead of each worker
+        # rebuilding its own copy.
+        #
+        # cache.system (compiled container, routes, annotations) is deliberately
+        # NOT moved here. It never changes at runtime and has nothing to share —
+        # serving it from the local filesystem avoids a network round-trip on
+        # every request boot.
+        app: cache.adapter.redis
+        default_redis_provider: '%env(REDIS_URL)%'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
+        cache:
+            # Tests run without a live Redis dependency.
+            app: cache.adapter.array

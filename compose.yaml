@@ -1,0 +1,49 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        depends_on:
+            database:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        environment:
+            # APP_ENV is hardcoded so Compose's ${VAR:-default} substitution
+            # cannot inherit the dev-only value from the project's Symfony .env
+            # (which Compose loads automatically for template interpolation).
+            APP_ENV: prod
+            APP_SECRET: ${APP_SECRET:-please_override_me_in_production}
+            DATABASE_URL: mysql://app:app_pass@database:3306/app?serverVersion=10.11.6-MariaDB&charset=utf8mb4
+            # redis:// scheme (not tcp://) so Symfony's cache adapter accepts the
+            # DSN. Predis also accepts redis://, so idempotency keeps working.
+            REDIS_URL: redis://redis:6379
+            API_KEY: ${API_KEY:-change-me}
+
+    database:
+        image: mariadb:10.11
+        environment:
+            MARIADB_DATABASE: app
+            MARIADB_USER: app
+            MARIADB_PASSWORD: app_pass
+            MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root_pass_change_me}
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        volumes:
+            - database_data:/var/lib/mysql:rw
+
+    redis:
+        image: redis:7-alpine
+        command: ["redis-server", "--save", "", "--appendonly", "no"]
+        healthcheck:
+            test: ["CMD", "redis-cli", "PING"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+
+volumes:
+    database_data:

@@ -1,0 +1,16 @@
+
+###> symfony/framework-bundle ###
+# Ignore every env file EXCEPT `.env` itself.
+# `.env` is committed and acts as the documented example/defaults; any real
+# secret-bearing file (.env.local, .env.dev, .env.test, …) stays local only.
+/.env.*
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

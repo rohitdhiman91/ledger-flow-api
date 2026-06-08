@@ -1,0 +1,6 @@
+# Local-dev overrides. Picked up automatically by `docker compose up`.
+# In production, run with `-f compose.yaml` only.
+services:
+    app:
+        ports:
+            - "8000:8000"
